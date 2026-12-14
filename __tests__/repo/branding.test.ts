@@ -19,7 +19,11 @@ it('no other company\'s brand in the app or its docs', () => {
   expect(hits).toEqual([])
 })
 
-it('the placeholder legal pages are gone', () => {
+it('the placeholder legal pages are gone, and nothing asks users to agree to them', () => {
   expect(fs.existsSync(path.join(ROOT, 'src/app/terms'))).toBe(false)
   expect(fs.existsSync(path.join(ROOT, 'src/app/privacy'))).toBe(false)
+  const mentions = files(path.join(ROOT, 'src'))
+    .filter((f) => /terms of service|privacy policy/i.test(fs.readFileSync(f, 'utf8')))
+    .map((f) => path.relative(ROOT, f))
+  expect(mentions).toEqual([])
 })

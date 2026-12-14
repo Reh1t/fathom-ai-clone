@@ -87,7 +87,7 @@ export default function LoginPage() {
             </div>
             
             <p className="text-xs text-slate-400 leading-relaxed pt-2">
-              By continuing, you agree to our Terms of Service and Privacy Policy. We request calendar access strictly to automate your meeting notes.
+              We request calendar access only to automate your meeting notes.
             </p>
           </div>
         </div>
