@@ -1,9 +1,19 @@
 import { NextResponse } from 'next/server'
 import prisma from '@/lib/db'
+import { verifyRecallRequest } from '@/lib/recall-signature'
+import { aiService } from '@/services/ai.service'
 
 export async function POST(request: Request) {
+  // Verify before reading anything: an unsigned request must not touch a meeting.
+  const body = await request.text()
+  const verdict = verifyRecallRequest(process.env.RECALL_WEBHOOK_SECRET, request.headers, body)
+  if (!verdict.ok) {
+    console.warn(`Recall webhook refused: ${verdict.reason}`)
+    return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 })
+  }
+
   try {
-    const payload = await request.json()
+    const payload = JSON.parse(body)
     
     // Only process bot.done to prevent concurrent race conditions with bot.status_change
     const isDone = payload.event === 'bot.done'
@@ -131,13 +141,14 @@ export async function POST(request: Request) {
           }
         }
 
-        // Immediately invoke our Gemini summarizer if we got a transcript
+        // Summarize now. Called directly: /api/summarize needs a user session, which a webhook doesn't have.
         if (transcriptData.length > 0) {
-          await fetch(`${process.env.NEXTAUTH_URL}/api/summarize`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ meetingId: meeting.id, templateType: 'Standard' })
-          })
+          try {
+            await aiService.generateSummary(meeting.id, 'Standard')
+          } catch (e) {
+            // The recording is saved; the summary can be generated later from the meeting page.
+            console.error(`Summary failed for meeting ${meeting.id}:`, e)
+          }
         }
       }
     }

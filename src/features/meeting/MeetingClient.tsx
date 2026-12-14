@@ -124,6 +124,9 @@ export function MeetingClient({ initialData, isLive }: MeetingClientProps) {
           setCurrentSummary(data.summary)
           setSummaries(prev => [...prev, data.summary])
           if (data.actionItems) setMeetingActionItems(data.actionItems)
+        } else {
+          const { error } = await res.json().catch(() => ({ error: '' }))
+          toast.error(`Summary failed${error ? `: ${error}` : '.'}`)
         }
       } catch (err) {
         toast.error("Failed to generate summary.")
