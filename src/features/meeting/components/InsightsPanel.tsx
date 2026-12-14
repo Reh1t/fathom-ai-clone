@@ -62,7 +62,10 @@ export function InsightsPanel({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ meetingId, question: msg, history: currentHistory })
       })
-      if (!res.ok) throw new Error("Chat failed")
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({ error: '' }))
+        throw new Error(error || 'Chat failed')
+      }
       
       const reader = res.body?.getReader()
       if (!reader) throw new Error("No reader")
@@ -84,12 +87,14 @@ export function InsightsPanel({
       }
     } catch (err) {
       toast.error("Failed to fetch response.")
+      const reason = err instanceof Error && err.message !== 'Chat failed' ? ` (${err.message})` : ''
+      const text = `Sorry, I encountered an error answering that.${reason}`
       setChatMessages(prev => {
         const updated = [...prev]
         if (updated[updated.length - 1]?.role === 'ai') {
-           updated[updated.length - 1] = { role: 'ai', text: 'Sorry, I encountered an error answering that.' }
+           updated[updated.length - 1] = { role: 'ai', text }
         } else {
-           updated.push({ role: 'ai', text: 'Sorry, I encountered an error answering that.' })
+           updated.push({ role: 'ai', text })
         }
         return updated
       })

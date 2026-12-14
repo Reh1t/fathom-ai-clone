@@ -3,7 +3,9 @@ import prisma from '@/lib/db'
 
 export const aiService = {
   async generateSummary(meetingId: string, templateType: string) {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || 'dummy_key' })
+    const apiKey = process.env.GEMINI_API_KEY
+    if (!apiKey) throw new Error('GEMINI_API_KEY is not set, so no summary can be generated.')
+    const ai = new GoogleGenAI({ apiKey })
 
     const transcripts = await prisma.transcriptLine.findMany({
       where: { meetingId },
@@ -26,9 +28,8 @@ export const aiService = {
       prompt += "Provide a standard comprehensive summary of the key discussion points."
     }
 
-    let resultText = "";
-    try {
-      const response = await ai.models.generateContent({
+    // No fallback text: a failed call is an error, never a made-up summary saved as if the model wrote it.
+    const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
         config: {
@@ -61,20 +62,8 @@ export const aiService = {
           }
         }
       })
-      resultText = response.text || "";
-    } catch (e) {
-      console.error("AI summarization failed, returning fallback mock.");
-      resultText = JSON.stringify({
-        executiveSummary: "This is a fallback summary provided automatically due to high demand on the AI service. Key discussions were centered around core goals and upcoming strategy alignment.",
-        keyDecisions: ["Proceed with the current timeline.", "Focus on stability."],
-        actionItems: [
-          { task: "Follow up on strategy alignment", assignee: "Product Manager" },
-          { task: "Review current pipeline", assignee: "Engineering Lead" }
-        ]
-      });
-    }
-
-    if (!resultText) throw new Error("No response text")
+    const resultText = response.text
+    if (!resultText) throw new Error('Gemini returned no summary.')
     
     const parsedData = JSON.parse(resultText)
     
@@ -125,7 +114,9 @@ export const aiService = {
   },
 
   async chatWithMeeting(meetingId: string, question: string, history: any[] = []) {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' })
+    const apiKey = process.env.GEMINI_API_KEY
+    if (!apiKey) throw new Error('GEMINI_API_KEY is not set, so the meeting chat is unavailable.')
+    const ai = new GoogleGenAI({ apiKey })
 
     const transcripts = await prisma.transcriptLine.findMany({
       where: { meetingId },
@@ -161,18 +152,10 @@ Please answer the user's questions directly based on the transcript above. If th
     
     contents.push({ role: 'user', parts: [{ text: question }] })
 
-    // Return the stream iterator directly for the API route to consume
-    try {
-      return await ai.models.generateContentStream({
-        model: 'gemini-2.5-flash',
-        contents: contents as any,
-      });
-    } catch (e) {
-      console.error("AI chat generation failed, returning fallback mock.");
-      async function* fallbackStream() {
-        yield { text: "Based on the transcript, this is a simulated fallback response due to an AI service interruption." };
-      }
-      return fallbackStream();
-    }
+    // Return the stream iterator for the API route. A failure reaches the user as an error, not a canned answer.
+    return await ai.models.generateContentStream({
+      model: 'gemini-2.5-flash',
+      contents: contents as any,
+    })
   }
 }

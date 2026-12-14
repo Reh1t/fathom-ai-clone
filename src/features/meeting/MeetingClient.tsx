@@ -112,6 +112,7 @@ export function MeetingClient({ initialData, isLive }: MeetingClientProps) {
     const existing = summaries.find(s => s.template === val)
     
     if (!existing && val !== 'Chat' && val !== 'Highlights') {
+      setCurrentSummary(null) // never show another template's summary under this tab, and keep Generate available
       setIsGenerating(true)
       try {
         const res = await fetch('/api/summarize', {
@@ -124,6 +125,9 @@ export function MeetingClient({ initialData, isLive }: MeetingClientProps) {
           setCurrentSummary(data.summary)
           setSummaries(prev => [...prev, data.summary])
           if (data.actionItems) setMeetingActionItems(data.actionItems)
+        } else {
+          const { error } = await res.json().catch(() => ({ error: '' }))
+          toast.error(`Summary failed${error ? `: ${error}` : '.'}`)
         }
       } catch (err) {
         toast.error("Failed to generate summary.")

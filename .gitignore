@@ -43,3 +43,6 @@ next-env.d.ts
 .vercel
 
 scripts/temp_audio/
+
+# agent session logs (kept locally, not published)
+/.agent-logs/
