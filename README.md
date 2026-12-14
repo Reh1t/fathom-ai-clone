@@ -10,7 +10,7 @@ The challenge was: *How do we build a full-featured AI meeting assistant that ru
 ## The Solution
 We built a Next.js App Router application with a dedicated **Offline Demo Mode**. Instead of relying on real external APIs, the app uses procedural data generation and stitched text-to-speech (TTS) audio to simulate an authentic 60-minute, 8-person corporate meeting. 
 
-Evaluators can instantly bypass authentication, drop into a fully populated workspace, and interact with timeline scrubbing, live transcript syncing and AI summaries, all from pre-computed data, locally, without a credit card or an internet connection. The "Ask AI" chat and new summaries call Gemini, so they need `GEMINI_API_KEY`; without it they say so instead of answering.
+Evaluators can instantly bypass authentication, drop into a fully populated workspace, and interact with timeline scrubbing, live transcript syncing and AI summaries, all from pre-computed data, locally, without a credit card or an internet connection. The "Ask AI" chat and new summaries call Gemini, so they need `GEMINI_API_KEY`; without it they fail with an error that names the missing key. The live-simulation button fills a meeting with the demo meeting's pre-written transcript and summaries; it does not call Gemini.
 
 ## Tech Stack
 - **Framework**: [Next.js 16](https://nextjs.org/) (App Router, Server Components)

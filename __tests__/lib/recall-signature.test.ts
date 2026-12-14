@@ -46,6 +46,12 @@ describe('verifyRecallRequest', () => {
     expect(verifyRecallRequest(SECRET, h, BODY, NOW)).toEqual({ ok: false, reason: 'stale timestamp' })
   })
 
+  it.each(['whsec_', 'whsec_...', 'whsec_!!!!'])('refuses a secret with no key in it (%s): its HMAC is public', (secret) => {
+    const empty = Buffer.alloc(0)
+    const h = headers({ 'webhook-signature': sign('msg_1', String(NOW), BODY, empty) })
+    expect(verifyRecallRequest(secret, h, BODY, NOW)).toEqual({ ok: false, reason: 'RECALL_WEBHOOK_SECRET has no key after whsec_' })
+  })
+
   it('refuses everything without a configured secret, and never echoes the secret', () => {
     expect(verifyRecallRequest(undefined, headers(), BODY, NOW)).toEqual({ ok: false, reason: 'RECALL_WEBHOOK_SECRET is not set' })
     const bad = verifyRecallRequest('not-a-whsec-secret', headers(), BODY, NOW)

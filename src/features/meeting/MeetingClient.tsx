@@ -112,6 +112,7 @@ export function MeetingClient({ initialData, isLive }: MeetingClientProps) {
     const existing = summaries.find(s => s.template === val)
     
     if (!existing && val !== 'Chat' && val !== 'Highlights') {
+      setCurrentSummary(null) // never show another template's summary under this tab, and keep Generate available
       setIsGenerating(true)
       try {
         const res = await fetch('/api/summarize', {

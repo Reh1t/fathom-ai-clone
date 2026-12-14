@@ -19,6 +19,10 @@ export function verifyRecallRequest(
   if (!secret) return { ok: false, reason: 'RECALL_WEBHOOK_SECRET is not set' }
   if (!secret.startsWith('whsec_')) return { ok: false, reason: 'RECALL_WEBHOOK_SECRET must start with whsec_' }
 
+  // Base64 decoding drops invalid characters, so "whsec_" or "whsec_..." decode to an empty key anyone can sign with.
+  const key = Buffer.from(secret.slice('whsec_'.length), 'base64')
+  if (key.length === 0) return { ok: false, reason: 'RECALL_WEBHOOK_SECRET has no key after whsec_' }
+
   const id = headers.get('webhook-id') ?? headers.get('svix-id')
   const timestamp = headers.get('webhook-timestamp') ?? headers.get('svix-timestamp')
   const signatures = headers.get('webhook-signature') ?? headers.get('svix-signature')
@@ -27,7 +31,6 @@ export function verifyRecallRequest(
     return { ok: false, reason: 'stale timestamp' }
   }
 
-  const key = Buffer.from(secret.slice('whsec_'.length), 'base64')
   const expected = crypto.createHmac('sha256', key).update(`${id}.${timestamp}.${body}`).digest()
   for (const versioned of signatures.split(' ')) {
     const [version, signature] = versioned.split(',')
