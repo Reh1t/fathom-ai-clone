@@ -1,4 +1,4 @@
-# Fathom AI Clone - Product Specifications
+# Meeting Recap - Product Specifications
 
 ## 1. End-to-End User Journey
 

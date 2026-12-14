@@ -10,11 +10,9 @@ export function LandingView() {
       <nav className="flex items-center justify-between p-6 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
           <Bot className="w-8 h-8 text-sky-600" />
-          <span className="text-xl font-bold tracking-tight text-slate-900">Fathom AI</span>
+          <span className="text-xl font-bold tracking-tight text-slate-900">Meeting Recap</span>
         </div>
         <div className="flex items-center gap-6">
-          <Link href="/privacy" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Privacy</Link>
-          <Link href="/terms" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Terms</Link>
           <Link href="/login">
             <Button className="bg-sky-600 hover:bg-sky-700 text-white font-medium shadow-sm">Sign In</Button>
           </Link>
@@ -30,7 +28,7 @@ export function LandingView() {
           Focus on the conversation.<br />We'll take the notes.
         </h1>
         <p className="text-xl text-slate-500 mb-10 max-w-2xl leading-relaxed">
-          Never manually type meeting minutes again. Fathom AI autonomously joins your calendar events, captures the audio, and generates crisp, actionable intelligence.
+          Never manually type meeting minutes again. Meeting Recap joins your calendar events, captures the audio, and generates crisp, actionable intelligence.
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">

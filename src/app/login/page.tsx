@@ -14,7 +14,7 @@ export default function LoginPage() {
           <div>
             <div className="flex items-center gap-2 mb-12">
               <Bot className="w-8 h-8 text-sky-400" />
-              <span className="text-xl font-bold">Fathom AI</span>
+              <span className="text-xl font-bold">Meeting Recap</span>
             </div>
             
             <h1 className="text-3xl md:text-4xl font-bold mb-6 tracking-tight text-white leading-tight">
@@ -87,7 +87,7 @@ export default function LoginPage() {
             </div>
             
             <p className="text-xs text-slate-400 leading-relaxed pt-2">
-              By continuing, you agree to our Terms of Service and Privacy Policy. We request calendar access strictly to automate your meeting notes.
+              We request calendar access only to automate your meeting notes.
             </p>
           </div>
         </div>
