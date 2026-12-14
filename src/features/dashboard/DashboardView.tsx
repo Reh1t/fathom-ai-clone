@@ -32,7 +32,7 @@ export function DashboardView({ userName, userId, upcomingMeetings, recordedMeet
         <div className="flex items-center justify-between px-6 py-4 max-w-[1600px] mx-auto">
           <div className="flex items-center gap-3 w-auto md:w-1/4 lg:w-[250px] shrink-0">
             <Bot className="w-7 h-7 text-sky-600" />
-            <span className="font-bold text-lg tracking-tight hidden sm:inline">Fathom Dashboard</span>
+            <span className="font-bold text-lg tracking-tight hidden sm:inline">Meeting Recap</span>
           </div>
           
           <div className="flex-1 max-w-2xl px-4 md:px-8">

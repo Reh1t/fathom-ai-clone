@@ -34,7 +34,7 @@ export async function GET(request: Request) {
         },
         body: JSON.stringify({
           meeting_url: meeting.meetUrl,
-          bot_name: 'Fathom AI Notetaker',
+          bot_name: 'Meeting Recap Notetaker',
           recording_config: {
             transcript: {
               provider: {

@@ -1,6 +1,6 @@
-# Fathom AI Clone
+# Meeting Recap
 
-A production-oriented prototype of an AI meeting assistant inspired by Fathom Video. It focuses on turning recorded meetings into searchable transcripts, summaries, decisions, highlights, and action items.
+A prototype AI meeting assistant. It focuses on turning recorded meetings into searchable transcripts, summaries, decisions, highlights, and action items.
 
 ## The Problem
 Building a high-fidelity, interactive meeting intelligence dashboard is difficult to demonstrate to evaluators because it usually requires setting up complex OAuth flows, paying for LLM API usage, and manually recording hour-long meetings to populate the UI. 
@@ -37,8 +37,8 @@ Evaluators can instantly bypass authentication, drop into a fully populated work
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/Reh1t/fathom-ai-clone.git
-   cd fathom-ai-clone
+   git clone https://github.com/Reh1t/meeting-recap.git
+   cd meeting-recap
    ```
 
 2. **Install dependencies**
